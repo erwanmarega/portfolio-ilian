@@ -118,6 +118,7 @@ useSectionAnimation(root, (mm) => {
             :class="[layout[i], i % 2 === 1 ? 'mt-10 md:mt-0' : '']"
           >
             <button
+              v-tilt="5"
               type="button"
               data-photo-frame
               class="group block w-full cursor-zoom-in overflow-hidden"

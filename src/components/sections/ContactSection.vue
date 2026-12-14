@@ -72,6 +72,7 @@ useSectionAnimation(root, (mm) => {
         </a>
         <div v-if="canCopy" data-in class="relative flex items-center">
           <button
+            v-magnetic="0.3"
             type="button"
             class="cursor-pointer border-2 border-ink px-5 py-2 text-xs font-bold tracking-[0.12em] uppercase transition-colors hover:bg-ink hover:text-neon"
             @click="copyEmail"

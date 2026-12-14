@@ -3,27 +3,29 @@
 /*
  * Design system: "neon editorial".
  * A printed portfolio/magazine layout: condensed uppercase display type, bracket labels,
- * running headers and full-bleed "pages" that alternate night / neon pink / paper.
- * Neon glow is an accent only (script signatures, a few details), never on photos.
- * Text on the pink (--color-neon) surface must use --color-ink (white fails contrast).
+ * running headers and full-bleed "pages" that alternate night / electric blue / paper.
+ * Neon glow (blue core, violet halo) is an accent only (script signatures, a few details),
+ * never on photos.
+ * Text on the blue (--color-neon) surface must use --color-ink (white fails contrast).
  */
 @theme {
-  --color-paper: #f8e9f1; /* light "paper" pages */
-  --color-ink: #1a0614; /* text on paper and on neon pink */
-  --color-ink-soft: #5b2a4c; /* secondary text on paper */
-  --color-night: #1c0716; /* page background, deep wine */
-  --color-velvet: #2b0c22; /* raised surfaces */
-  --color-velvet-hi: #3a1230; /* hover / borders on surfaces */
-  --color-neon: #ff3ea5; /* the single accent */
-  --color-tube: #ffd1ea; /* hot core of a lit neon tube */
-  --color-tube-off: #5a2148; /* an unlit tube */
-  --color-chrome: #c9c2cf; /* secondary text */
-  --color-fg: #f6e9f0; /* primary text */
-  --color-line: #4a1a3c; /* hairlines */
+  --color-paper: #eceefb; /* light "paper" pages, cool white */
+  --color-ink: #07081c; /* text on paper and on electric blue */
+  --color-ink-soft: #343a6b; /* secondary text on paper */
+  --color-night: #080a1f; /* page background, deep navy */
+  --color-velvet: #11142f; /* raised surfaces */
+  --color-velvet-hi: #1c2047; /* hover / borders on surfaces */
+  --color-neon: #5b6cff; /* the single accent: electric blue */
+  --color-halo: #9b5cff; /* violet outer glow of the neon */
+  --color-tube: #e0e4ff; /* hot core of a lit neon tube */
+  --color-tube-off: #262a5c; /* an unlit tube */
+  --color-chrome: #c3c7de; /* secondary text */
+  --color-fg: #eef0ff; /* primary text */
+  --color-line: #252a55; /* hairlines */
 
   --font-neon: 'Tilt Neon', ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
-  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive;
+  --font-script: 'Pirata One', 'Old English Text MT', serif; /* blackletter, echoes the 3.8 Record logo */
   --font-sans: 'Familjen Grotesk Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -83,7 +85,7 @@ html.lenis body {
     0 0 calc(var(--lit) * 0.04em) rgb(255 255 255 / calc(var(--lit) * 0.8)),
     0 0 calc(var(--lit) * 0.12em) var(--color-neon),
     0 0 calc(var(--lit) * 0.35em) var(--color-neon),
-    0 0 calc(var(--lit) * 0.9em) rgb(255 62 165 / calc(var(--lit) * 0.55));
+    0 0 calc(var(--lit) * 0.9em) rgb(155 92 255 / calc(var(--lit) * 0.55));
 }
 
 .neon-off {
@@ -92,7 +94,7 @@ html.lenis body {
 
 /*
  * Neon handwritten signature (script font + glow). Animate --lit like .neon.
- * Use it on night surfaces only: on pink or paper, use plain `font-script text-ink`.
+ * Use it on night surfaces only: on blue or paper, use plain `font-script text-ink`.
  */
 .neon-script {
   --lit: 1;
@@ -103,7 +105,7 @@ html.lenis body {
     0 0 calc(var(--lit) * 0.03em) rgb(255 255 255 / calc(var(--lit) * 0.8)),
     0 0 calc(var(--lit) * 0.1em) var(--color-neon),
     0 0 calc(var(--lit) * 0.3em) var(--color-neon),
-    0 0 calc(var(--lit) * 0.7em) rgb(255 62 165 / calc(var(--lit) * 0.5));
+    0 0 calc(var(--lit) * 0.7em) rgb(155 92 255 / calc(var(--lit) * 0.5));
 }
 
 /* Editorial display type: condensed, uppercase, tight. */
@@ -135,11 +137,11 @@ html.lenis body {
     color-mix(in oklab, var(--color-tube) calc(var(--lit) * 100%), var(--color-tube-off));
   box-shadow:
     0 0 calc(var(--lit) * 6px) var(--color-neon),
-    0 0 calc(var(--lit) * 22px) rgb(255 62 165 / calc(var(--lit) * 0.6)),
-    inset 0 0 calc(var(--lit) * 14px) rgb(255 62 165 / calc(var(--lit) * 0.35));
+    0 0 calc(var(--lit) * 22px) rgb(155 92 255 / calc(var(--lit) * 0.6)),
+    inset 0 0 calc(var(--lit) * 14px) rgb(155 92 255 / calc(var(--lit) * 0.35));
 }
 
-/* Discreet pink underline for text links. */
+/* Discreet blue underline for text links. */
 .link-glow {
   background-image: linear-gradient(var(--color-neon), var(--color-neon));
   background-repeat: no-repeat;
@@ -155,7 +157,7 @@ html.lenis body {
 .link-glow:focus-visible {
   background-size: 100% 2px;
   color: var(--color-tube);
-  text-shadow: 0 0 12px rgb(255 62 165 / 0.7);
+  text-shadow: 0 0 12px rgb(155 92 255 / 0.7);
 }
 
 /* Fine film grain over the whole page, static (no animation). */

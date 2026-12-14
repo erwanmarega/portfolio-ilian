@@ -47,7 +47,7 @@ export const musicSection = {
   id: 'projets',
   side: 'Face A',
   title: 'Musique & production',
-  // Pink interstitial page that opens the projects.
+  // Blue interstitial page that opens the projects.
   interstitial: 'Sélection de projets',
   script: 'Mes favoris',
 }
@@ -78,8 +78,8 @@ export const tracks = [
     images: [
       {
         src: m('logo-3-8records.webp'),
-        width: 800,
-        height: 800,
+        width: 1000,
+        height: 1000,
         alt: 'Logo 3.8 Record, chiffres argentés entourés de crocs façon grillz',
       },
       {

@@ -1,13 +1,86 @@
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { coverGrid, profile } from '../../data/portfolio'
 import { gsap, MOTION, MOTION_DESKTOP, useSectionAnimation } from '../../composables/gsapSetup'
+import { onPointerMove, watchPointerEnabled } from '../../composables/pointer'
 import { useSmoothScroll } from '../../composables/useSmoothScroll'
 import RunningHeader from '../ui/RunningHeader.vue'
 
 const { scrollTo } = useSmoothScroll()
 
 const root = ref(null)
+
+// Mouse parallax depth of each mosaic photo, in % of the tile (column by column).
+// Images are scaled 1.15 inside their tile, so up to ±7% never shows the tile edge.
+const DEPTHS = [5, -4, 6, -5, 3, -6, 4, -5, 6]
+
+function startParallax() {
+  const items = Array.from(root.value.querySelectorAll('[data-depth]'), (el) => ({
+    el,
+    depth: Number(el.dataset.depth),
+  }))
+  const target = { x: 0, y: 0 }
+  const current = { x: 0, y: 0 }
+  let inView = false
+  let stopMove = null
+  let frame = 0
+
+  function render() {
+    current.x += (target.x - current.x) * 0.08
+    current.y += (target.y - current.y) * 0.08
+    const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001
+    if (settled) {
+      current.x = target.x
+      current.y = target.y
+    }
+    items.forEach(({ el, depth }) => {
+      el.style.translate = `${current.x * depth}% ${current.y * depth}%`
+    })
+    frame = settled ? 0 : requestAnimationFrame(render)
+  }
+
+  function move(event) {
+    target.x = (event.clientX / window.innerWidth) * 2 - 1
+    target.y = (event.clientY / window.innerHeight) * 2 - 1
+    if (!frame) frame = requestAnimationFrame(render)
+  }
+
+  // Only listen to the pointer while the cover is on screen.
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting === inView) return
+    inView = entry.isIntersecting
+    if (inView) stopMove = onPointerMove(move)
+    else {
+      stopMove?.()
+      stopMove = null
+    }
+  })
+  observer.observe(root.value)
+
+  return () => {
+    observer.disconnect()
+    stopMove?.()
+    cancelAnimationFrame(frame)
+    items.forEach(({ el }) => {
+      el.style.translate = ''
+    })
+  }
+}
+
+let unwatch = null
+let stopParallax = null
+
+onMounted(() => {
+  unwatch = watchPointerEnabled((enabled) => {
+    stopParallax?.()
+    stopParallax = enabled ? startParallax() : null
+  })
+})
+
+onBeforeUnmount(() => {
+  unwatch?.()
+  stopParallax?.()
+})
 
 useSectionAnimation(root, (mm) => {
   mm.add(MOTION, () => {
@@ -99,7 +172,12 @@ useSectionAnimation(root, (mm) => {
           data-column
           class="relative -top-[4%] grid h-[108%] grid-rows-3 gap-1.5"
         >
-          <div v-for="(tile, r) in column" :key="tile.src" data-tile class="min-h-0 overflow-hidden">
+          <div
+            v-for="(tile, r) in column"
+            :key="tile.src"
+            data-tile
+            class="min-h-0 overflow-hidden"
+          >
             <img
               :src="tile.src"
               alt=""
@@ -107,7 +185,8 @@ useSectionAnimation(root, (mm) => {
               :height="tile.height"
               :fetchpriority="c === 1 && r === 1 ? 'high' : null"
               decoding="async"
-              class="block h-full w-full object-cover"
+              :data-depth="DEPTHS[c * 3 + r]"
+              class="block h-full w-full scale-[1.15] object-cover"
               :style="tile.position ? { objectPosition: tile.position } : null"
             />
           </div>
@@ -155,6 +234,7 @@ useSectionAnimation(root, (mm) => {
 
         <div data-bottom class="flex flex-wrap gap-3">
           <a
+            v-magnetic="0.25"
             href="#photographie"
             class="inline-block border-2 border-ink bg-ink px-6 py-3 text-xs font-bold tracking-[0.12em] text-neon uppercase transition-colors hover:bg-transparent hover:text-ink"
             @click.prevent="scrollTo('#photographie')"
@@ -162,6 +242,7 @@ useSectionAnimation(root, (mm) => {
             Voir les photos
           </a>
           <a
+            v-magnetic="0.25"
             href="#contact"
             class="inline-block border-2 border-ink px-6 py-3 text-xs font-bold tracking-[0.12em] uppercase transition-colors hover:bg-ink hover:text-neon"
             @click.prevent="scrollTo('#contact')"

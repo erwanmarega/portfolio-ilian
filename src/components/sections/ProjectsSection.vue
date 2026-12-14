@@ -19,6 +19,11 @@ const prints = [
 
 const isSquare = (img) => img.width === img.height
 
+// Square images are logos: shown big under the spec sheet, spinning with the scroll.
+// The other images go in the media strip.
+const logoOf = (track) => track.images.find(isSquare)
+const photosOf = (track) => track.images.filter((img) => !isSquare(img))
+
 // Surfaces alternate night / paper.
 const isPaper = (i) => i % 2 === 1
 
@@ -200,6 +205,15 @@ useSectionAnimation(root, (mm) => {
           { y: 16, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06 },
           0.15,
         )
+
+      // Logos turn like a record while the project scrolls by.
+      article.querySelectorAll('[data-logo]').forEach((logo) => {
+        gsap.to(logo, {
+          rotation: 360,
+          ease: 'none',
+          scrollTrigger: { trigger: article, start: 'top bottom', end: 'bottom top', scrub: true },
+        })
+      })
 
       const strip = a('[data-strip]')
       if (strip) {
@@ -403,6 +417,19 @@ useSectionAnimation(root, (mm) => {
                 :class="isPaper(i) ? 'bg-ink/20' : 'bg-line'"
               ></span>
             </dl>
+
+            <div v-if="logoOf(track)" class="mt-14 flex justify-center lg:mt-20">
+              <img
+                data-logo
+                :src="logoOf(track).src"
+                :alt="logoOf(track).alt"
+                :width="logoOf(track).width"
+                :height="logoOf(track).height"
+                loading="lazy"
+                decoding="async"
+                class="aspect-square w-3/4 max-w-sm rounded-full border border-neon/50 object-cover shadow-[0_25px_60px_-12px_rgb(91_108_255/0.45)]"
+              />
+            </div>
           </div>
 
           <!-- Media column -->
@@ -447,19 +474,16 @@ useSectionAnimation(root, (mm) => {
             </figure>
 
             <ul
-              v-if="track.images.length || track.extraVideos"
+              v-if="photosOf(track).length || track.extraVideos"
               data-strip
               class="grid w-full max-w-xl grid-cols-2 items-start gap-4 sm:grid-cols-3"
             >
               <li
-                v-for="(img, j) in track.images"
+                v-for="(img, j) in photosOf(track)"
                 :key="img.src"
                 :class="j % 2 === 1 ? 'mt-6' : ''"
               >
-                <div
-                  class="overflow-hidden"
-                  :class="isSquare(img) ? (isPaper(i) ? 'bg-ink p-5' : 'bg-paper p-5') : ''"
-                >
+                <div v-tilt="6" class="overflow-hidden">
                   <img
                     :src="img.src"
                     :alt="img.alt"
@@ -467,15 +491,14 @@ useSectionAnimation(root, (mm) => {
                     :height="img.height"
                     loading="lazy"
                     decoding="async"
-                    class="block h-auto w-full"
-                    :class="isSquare(img) ? 'object-contain' : 'object-cover'"
+                    class="block h-auto w-full object-cover"
                   />
                 </div>
               </li>
               <li
                 v-for="(clip, k) in track.extraVideos"
                 :key="clip.src"
-                :class="(track.images.length + k) % 2 === 1 ? 'mt-6' : ''"
+                :class="(photosOf(track).length + k) % 2 === 1 ? 'mt-6' : ''"
               >
                 <button
                   type="button"
