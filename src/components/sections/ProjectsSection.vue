@@ -29,7 +29,7 @@ const isPaper = (i) => i % 2 === 1
 
 // --- Videos -------------------------------------------------------------------------------
 // Main videos autoplay (muted) only while visible, unless reduced motion is requested.
-// A manual toggle overrides automation. Extra videos play only on hover (mouse) / tap (touch).
+// Extra videos (strip) follow the same rule. A manual toggle (button / tap) overrides automation.
 const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 const state = reactive({ reduced: reducedQuery.matches })
 const onReducedChange = (e) => (state.reduced = e.matches)
@@ -38,7 +38,7 @@ reducedQuery.addEventListener('change', onReducedChange)
 const manual = reactive({}) // track index -> true/false once toggled, undefined = automatic
 const visible = reactive({})
 const playing = reactive({})
-const previewing = reactive({})
+const manualExtra = reactive({}) // extra video key -> true/false once toggled
 const media = new Map() // key -> { el, track, extra }
 
 const observer = new IntersectionObserver((entries) => {
@@ -72,7 +72,7 @@ function safePlay(video) {
 watchEffect(
   () => {
     media.forEach(({ el, track, extra }, key) => {
-      const auto = extra ? previewing[key] === true : (manual[track] ?? !state.reduced)
+      const auto = (extra ? manualExtra[key] : manual[track]) ?? !state.reduced
       const want = auto && visible[key] === true
       if (want && el.paused) safePlay(el)
       else if (!want && !el.paused) el.pause()
@@ -85,18 +85,8 @@ function toggleVideo(track) {
   manual[track] = !playing[`main-${track}`]
 }
 
-function onExtraEnter(e, key) {
-  if (e.pointerType === 'mouse') previewing[key] = true
-}
-
-function onExtraLeave(e, key) {
-  if (e.pointerType === 'mouse') previewing[key] = false
-}
-
-// Touch tap or keyboard activation (detail 0); real mouse clicks are handled by hover.
-function onExtraClick(e, key) {
-  if (e.pointerType === 'mouse' && e.detail > 0) return
-  previewing[key] = !previewing[key]
+function toggleExtra(key) {
+  manualExtra[key] = !playing[key]
 }
 
 onBeforeUnmount(() => {
@@ -503,11 +493,9 @@ useSectionAnimation(root, (mm) => {
                 <button
                   type="button"
                   class="relative block aspect-[9/16] w-full overflow-hidden bg-velvet"
-                  :aria-label="`${clip.label} (lecture au survol ou au toucher)`"
-                  :aria-pressed="previewing[`extra-${i}-${k}`] === true"
-                  @pointerenter="onExtraEnter($event, `extra-${i}-${k}`)"
-                  @pointerleave="onExtraLeave($event, `extra-${i}-${k}`)"
-                  @click="onExtraClick($event, `extra-${i}-${k}`)"
+                  :aria-label="`${clip.label} (lecture / pause)`"
+                  :aria-pressed="playing[`extra-${i}-${k}`] === true"
+                  @click="toggleExtra(`extra-${i}-${k}`)"
                 >
                   <video
                     :ref="(el) => setMedia(`extra-${i}-${k}`, i, el, true)"
@@ -516,6 +504,8 @@ useSectionAnimation(root, (mm) => {
                     :poster="clip.poster"
                     aria-hidden="true"
                     class="absolute inset-0 size-full object-cover"
+                    @play="playing[`extra-${i}-${k}`] = true"
+                    @pause="playing[`extra-${i}-${k}`] = false"
                     muted
                     loop
                     playsinline
